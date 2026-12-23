@@ -1,0 +1,9 @@
+schema_version: 1
+id: CCON-0001
+title: Use current DX credentials in containerised AWS tooling
+status: backlog
+created_at: '2026-12-23T20:12:28Z'
+updated_at: '2026-12-23T20:12:28Z'
+depends_on: []
+uuid: cddfb5eb-fd7d-437a-a97a-acc170bbf7d8
+project_uuid: ba79959c-bbd3-4be0-a5cc-7ef6c4cd3bc4
