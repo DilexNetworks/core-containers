@@ -1,0 +1,8 @@
+schema_version: 3
+project:
+  name: core-containers
+  prefix: CCON
+  uuid: ba79959c-bbd3-4be0-a5cc-7ef6c4cd3bc4
+  created_at: '2026-12-23T20:08:27Z'
+storage:
+  tasks: task/tasks
