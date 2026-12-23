@@ -201,11 +201,56 @@ cdk version
 
 All commands run inside Docker using pinned images.
 
-### Install wrappers
+### Install or update wrappers
+
+Run this from the checkout after a wrapper update. It installs the wrappers and
+their shared support file into `~/bin` on macOS and Linux.
 
 ```bash
 make install
 ```
+
+### AWS and CDK credentials
+
+With `~/bin` on PATH, run `dx aws login` as the human operator. Plain
+`aws`, `cdk`, and tools such as `dx plugin list` can then use the selected
+session without shell exports. The wrappers mount
+`~/.dx/plugins/aws/aws_config/credentials` read-only and set
+`AWS_SHARED_CREDENTIALS_FILE` to its container path. The file's `default`
+profile applies unless you select a profile. The wrappers forward `AWS_PROFILE`,
+`AWS_REGION`, `AWS_DEFAULT_REGION`, and command-line options.
+
+For a different credential source, supply host paths for the invocation.
+
+| Override | What the wrapper uses |
+| --- | --- |
+| `AWS_SHARED_CREDENTIALS_FILE` | The exact file, including a nested file in a `dx aws` command snapshot. Takes precedence over `DXAWS_DIR`. |
+| `DXAWS_DIR` alone | The `credentials` file directly inside that directory. For example, `DXAWS_DIR="$HOME/.dxaws/aws_config" aws sts get-caller-identity` selects a legacy layout. |
+| `AWS_CONFIG_FILE` | The specified config file, mounted read-only. Use it alone for a config that supplies its own credentials, or with either credential override above to select both files. |
+
+An invalid explicit path produces a local error. With no overrides and no DX
+session file, the wrappers still start the tool, so `aws --version` works.
+If a signed command reports missing or expired DX credentials, run
+`dx aws login` yourself and retry the command.
+
+### Operator smoke test on itty
+
+From the updated checkout, run the following in your shell. Confirm that
+`command -v aws` resolves to `~/bin/aws`, that both identity calls report the
+intended account and role, and that the plugin listing succeeds.
+
+```bash
+make install
+unset DXAWS_DIR AWS_SHARED_CREDENTIALS_FILE AWS_CONFIG_FILE
+command -v aws
+dx aws login
+aws sts get-caller-identity
+dx plugin list
+dx aws sts get-caller-identity
+```
+
+For an offline check of the installed wrappers, run `make test-wrappers`.
+It uses temporary homes, synthetic credential files, and a fake Docker executable.
 
 ### Remove wrappers
 
