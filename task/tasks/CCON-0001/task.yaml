@@ -1,7 +1,7 @@
 schema_version: 1
 id: CCON-0001
 title: Use current DX credentials in containerised AWS tooling
-status: active
+status: complete
 created_at: '2026-12-23T20:12:28Z'
 updated_at: '2026-12-23T20:12:28Z'
 depends_on: []
