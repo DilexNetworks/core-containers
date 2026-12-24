@@ -46,7 +46,7 @@ LATEX_LOCAL := wyllie/latex:local
 LOCAL_PLATFORM ?= linux/arm64
 PLATFORMS ?= linux/amd64,linux/arm64
 
-.PHONY: install uninstall check-bin \
+.PHONY: install uninstall check-bin test-wrappers \
 	build-ci-base build-python build-work build-hugo build-aws build-cdk build-latex \
 	build-all buildx-ci-base buildx-python buildx-work buildx-hugo buildx-aws buildx-cdk buildx-latex \
 	publish-ci-base publish-python publish-work publish-hugo publish-aws publish-cdk publish-latex publish-all \
@@ -56,22 +56,25 @@ PLATFORMS ?= linux/amd64,linux/arm64
 	version-init version-show version-set bump-version release commit-release tag-release push-release gh-release help
 
 check-bin:
-	@mkdir -p $(BIN_DIR)
+	@mkdir -p "$(BIN_DIR)"
 
 install: check-bin
 	@echo "Installing docker-backed CLI wrappers into $(BIN_DIR)"
-	@sed "s|@@HUGO_IMAGE@@|$(HUGO_IMAGE)|g" $(WRAPPER_DIR)/hugo > $(BIN_DIR)/hugo
-	@sed "s|@@AWS_IMAGE@@|$(AWS_IMAGE)|g" $(WRAPPER_DIR)/aws > $(BIN_DIR)/aws
-	@sed "s|@@CDK_IMAGE@@|$(CDK_IMAGE)|g" $(WRAPPER_DIR)/cdk > $(BIN_DIR)/cdk
-	@sed "s|@@WORK_IMAGE@@|$(WORK_IMAGE)|g" $(WRAPPER_DIR)/work > $(BIN_DIR)/work
-	@chmod +x $(BIN_DIR)/hugo $(BIN_DIR)/aws $(BIN_DIR)/cdk $(BIN_DIR)/work
+	@cp $(WRAPPER_DIR)/aws-files.bash "$(BIN_DIR)/aws-files.bash"
+	@sed "s|@@HUGO_IMAGE@@|$(HUGO_IMAGE)|g" $(WRAPPER_DIR)/hugo > "$(BIN_DIR)/hugo"
+	@sed "s|@@AWS_IMAGE@@|$(AWS_IMAGE)|g" $(WRAPPER_DIR)/aws > "$(BIN_DIR)/aws"
+	@sed "s|@@CDK_IMAGE@@|$(CDK_IMAGE)|g" $(WRAPPER_DIR)/cdk > "$(BIN_DIR)/cdk"
+	@sed "s|@@WORK_IMAGE@@|$(WORK_IMAGE)|g" $(WRAPPER_DIR)/work > "$(BIN_DIR)/work"
+	@chmod +x "$(BIN_DIR)/hugo" "$(BIN_DIR)/aws" "$(BIN_DIR)/cdk" "$(BIN_DIR)/work"
 	@echo "✔ Installed: hugo, aws, cdk, work"
 
 uninstall:
 	@echo "Removing docker-backed CLI wrappers from $(BIN_DIR)"
-	@rm -f $(BIN_DIR)/hugo $(BIN_DIR)/aws $(BIN_DIR)/cdk $(BIN_DIR)/work
+	@rm -f "$(BIN_DIR)/hugo" "$(BIN_DIR)/aws" "$(BIN_DIR)/cdk" "$(BIN_DIR)/work" "$(BIN_DIR)/aws-files.bash"
 	@echo "✔ Removed"
 
+test-wrappers:
+	@python3 tests/test_aws_wrappers.py
 
 # -----------------------------
 # Local build targets (single-arch, fast)
@@ -442,6 +445,7 @@ help:
 	@echo "Wrappers:"
 	@echo "  install           Install docker-backed CLI wrappers into ~/bin"
 	@echo "  uninstall         Remove installed wrappers"
+	@echo "  test-wrappers     Test the installed AWS and CDK wrappers with fake Docker"
 	@echo ""
 	@echo "Local builds (fast, single-arch):"
 	@echo "  build-ci-base     Build ci-base locally"

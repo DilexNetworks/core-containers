@@ -251,9 +251,6 @@ These wrappers:
 - Invoke the appropriate Docker image
 - Mount the current working directory at `/work`
 - Set the container working directory to `/work`
-- Set `HOME=/tmp` for ephemeral container state
-- Mount the host Git configuration read-only when available
-- Forward the host SSH agent when available
 - Forward command-line arguments transparently
 
 This ensures:
@@ -263,7 +260,20 @@ This ensures:
 - Easy upgrades by pulling new images
 - No private SSH keys copied or mounted into containers
 
+### AWS session files
+
+DX AWS owns login and account selection on the host. The installed AWS and CDK
+wrappers bind individual credential and config files read-only and pass their
+container paths to the CLI or SDK. Plain invocations use the persistent DX
+shared credentials file. A forwarded `dx aws` invocation uses the adapter's
+per-command snapshot. The surrounding plugin state and SSO cache stay on the
+host. Both wrappers run the container process with the caller's UID and GID.
+See the [credential overrides and operator smoke test](README.md#aws-and-cdk-credentials).
+
 ### Git and SSH integration
+
+The `work` wrapper sets `HOME=/tmp` for ephemeral state and mounts the host Git
+configuration read-only when available.
 
 Git operations over SSH use agent forwarding rather than mounting the host `~/.ssh` directory.
 
@@ -287,7 +297,7 @@ This avoids:
 
 ### Container user model
 
-The wrappers intentionally do not force containers to run with the host macOS UID and GID.
+The `work` wrapper uses the image-defined user for Git and SSH operations.
 
 Passing a macOS UID such as `501` into an Alpine container may leave the process without a corresponding passwd entry. OpenSSH relies on that user lookup and can fail with:
 
@@ -295,7 +305,7 @@ Passing a macOS UID such as `501` into an Alpine container may leave the process
 No user exists for uid 501
 ```
 
-The containers therefore run as their image-defined user. Docker Desktop mediates bind-mounted file access on macOS, so explicit host UID/GID preservation is unnecessary for this workflow.
+Docker Desktop mediates bind-mounted file access on macOS for this workflow.
 
 ---
 
